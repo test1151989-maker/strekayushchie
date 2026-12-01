@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тренажёр: Тип Стрекающие</title>
+    <style>
+        :root {
+            --primary: #0d7377;
+            --primary-dark: #095256;
+            --secondary: #e0f7f7;
+            --accent: #ff6b35;
+            --text: #2d3748;
+            --bg: #f0f9f9;
+            --white: #ffffff;
+            --error: #c53030;
+            --success: #2f855a;
+            --warning: #d69e2e;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e0f7f7 0%, #b2dfdb 100%);
+            color: var(--text);
+            line-height: 1.6;
+            margin: 0;
+            padding: 15px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 950px;
+            margin: 0 auto;
+            background: var(--white);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        h1 {
+            color: var(--primary);
+            margin: 0;
+            font-size: 1.7rem;
+        }
+        .timer {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: var(--primary-dark);
+            background: var(--secondary);
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: 2px solid var(--primary);
+            min-width: 100px;
+            text-align: center;
+        }
+        .timer.warning { 
+            color: var(--error); 
+            border-color: var(--error);
+            animation: pulse 1s infinite; 
+        }
+        @keyframes pulse { 50% { opacity: 0.5; transform: scale(1.05); } }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .section-title {
+            color: var(--primary-dark);
+            border-left: 6px solid var(--accent);
+            padding-left: 12px;
+            margin: 30px 0 20px 0;
+            font-size: 1.3rem;
+        }
+        .section-desc {
+            color: #4a5568;
+            font-style: italic;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+        }
+        .question-block {
+            background: var(--bg);
+            padding: 18px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #cbd5e0;
+            transition: 0.2s;
+        }
+        .question-block:hover {
+            box-shadow: 0 4px 12px rgba(13,115,119,0.1);
+        }
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--primary-dark);
+            font-size: 1.05rem;
+        }
+        .options label {
+            display: block;
+            padding: 10px 12px;
+            margin: 6px 0;
+            background: var(--white);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid transparent;
+        }
+        .options label:hover { 
+            background: var(--secondary); 
+            border-color: var(--primary);
+        }
+        .options input[type="radio"],
+        .options input[type="checkbox"] { 
+            margin-right: 10px; 
+            transform: scale(1.2);
+        }
+        
+        .tf-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        @media (max-width: 600px) { .tf-grid { grid-template-columns: 1fr; } }
+        
+        .match-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .match-row span { 
+            flex: 1; 
+            min-width: 200px;
+            font-weight: 500;
+        }
+        select {
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e0;
+            min-width: 250px;
+            font-size: 0.95rem;
+            background: var(--white);
+            cursor: pointer;
+        }
+        select:focus { outline: 2px solid var(--primary); }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: 0.3s;
+            box-shadow: 0 4px 10px rgba(13,115,119,0.3);
+        }
+        .btn:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(13,115,119,0.4);
+        }
+        .btn:disabled { 
+            background: #a0aec0; 
+            cursor: not-allowed; 
+            transform: none;
+            box-shadow: none;
+        }
+
+        #results {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, var(--secondary), #b2dfdb);
+            border-radius: 14px;
+            margin-top: 25px;
+            border: 2px solid var(--primary);
+        }
+        #results h2 { color: var(--primary-dark); margin-top: 0; }
+        .score { 
+            font-size: 2.5rem; 
+            font-weight: bold; 
+            color: var(--accent);
+            display: block;
+            margin: 10px 0;
+        }
+        .grade { 
+            font-size: 1.6rem; 
+            margin-top: 15px;
+            color: var(--primary-dark);
+        }
+        .grade-num {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        #feedback { 
+            margin-top: 15px; 
+            font-style: italic;
+            font-size: 1.05rem;
+            color: #4a5568;
+        }
+
+        .correct { background-color: #c6f6d5 !important; border-color: var(--success) !important; }
+        .incorrect { background-color: #fed7d7 !important; border-color: var(--error) !important; }
+        
+        .info-box {
+            background: #fffaf0;
+            border-left: 4px solid var(--warning);
+            padding: 12px 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🐚 Тренажёр: Тип Стрекающие</h1>
+        <div class="timer" id="timer">10:00</div>
+    </header>
+
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="info-box">
+        ⏱ <strong>Внимание!</strong> На выполнение теста отводится 10 минут. Всего 23 задания (максимум 23 балла). По окончании будет выставлена отметка по 10-балльной системе.
+    </div>
+
+    <form id="testForm">
+        <!-- БЛОК 1: ТЕСТОВЫЕ ВОПРОСЫ -->
+        <h2 class="section-title">Часть 1. Тестовые вопросы (15 заданий)</h2>
+        <p class="section-desc">Выберите один правильный ответ из пяти предложенных.</p>
+        <div id="mcq-container"></div>
+
+        <!-- БЛОК 2: ВЕРНЫЕ/НЕВЕРНЫЕ УТВЕРЖДЕНИЯ -->
+        <h2 class="section-title">Часть 2. Верные и неверные утверждения (5 заданий)</h2>
+        <p class="section-desc">В каждом задании 6 утверждений. Отметьте ровно 3 верных и 3 неверных.</p>
+        <div id="tf-container"></div>
+
+        <!-- БЛОК 3: СОПОСТАВЛЕНИЕ -->
+        <h2 class="section-title">Часть 3. Установите соответствие (3 задания)</h2>
+        <p class="section-desc">Для каждого элемента из левого столбца выберите подходящее определение из правого.</p>
+        <div id="match-container"></div>
+
+        <button type="button" class="btn" id="submitBtn" onclick="checkTest()">✅ Завершить тест и показать результат</button>
+    </form>
+
+    <div id="results">
+        <h2>📊 Результат тестирования</h2>
+        <p>Набрано баллов:</p>
+        <span class="score" id="scoreVal">0</span>
+        <p>из 23 возможных</p>
+        <div class="grade">
+            Ваша отметка:
+            <div class="grade-num" id="gradeVal">0</div>
+            из 10
+        </div>
+        <p id="feedback"></p>
+        <button class="btn" onclick="location.reload()">🔄 Пройти тест заново</button>
+    </div>
+</div>
+
+<script>
+    // ==================== ДАННЫЕ ТЕСТА (строго по тексту) ====================
+    
+    const mcq = [
+        { q: "1. Каков размер тела гидры обыкновенной?", o: ["1–2 мм", "5–7 мм", "1–2 см", "5–7 см", "10–15 см"], a: 1 },
+        { q: "2. Какая симметрия тела характерна для стрекающих?", o: ["Двусторонняя", "Асимметричная", "Радиальная", "Спиральная", "Лентовидная"], a: 2 },
+        { q: "3. Какие две жизненные формы характерны для стрекающих?", o: ["Личинка и имаго", "Полип и медуза", "Спорофит и гаметофит", "Циста и вегетативная клетка", "Зооид и медузоид"], a: 1 },
+        { q: "4. Как называется нижний конец тела гидры?", o: ["Ротовой", "Щупальцевый", "Подошва", "Стволовой", "Парус"], a: 2 },
+        { q: "5. Сколько щупалец окружает ротовое отверстие гидры?", o: ["1–3", "5–12", "15–20", "Более 50", "Ровно 100"], a: 1 },
+        { q: "6. Что находится между слоями клеток гидры?", o: ["Хитиновая пластинка", "Неклеточная студенистая прослойка", "Костная ткань", "Мышечный корсет", "Воздушная полость"], a: 1 },
+        { q: "7. Какие клетки обеспечивают покров и движение гидры?", o: ["Стрекательные", "Железистые", "Кожно-мускульные", "Чувствительные", "Промежуточные"], a: 2 },
+        { q: "8. Какой способ передвижения НЕ характерен для гидры?", o: ["Шагание", "Кувыркание", "Плавание с помощью щупалец как вёсел", "Зависание на растениях", "Прикрепление подошвой"], a: 2 },
+        { q: "9. Что находится внутри стрекательной капсулы?", o: ["Ядро клетки", "Свёрнутая стрекательная нить", "Пищеварительный сок", "Нервный узел", "Яйцеклетка"], a: 1 },
+        { q: "10. Что происходит со стрекательной клеткой после выбрасывания нити?", o: ["Восстанавливается за минуту", "Делится пополам", "Превращается в нервную", "Отмирает", "Меняет форму на медузу"], a: 3 },
+        { q: "11. Какая способность гидры обусловлена промежуточными клетками?", o: ["Фотосинтез", "Регенерация", "Хемосинтез", "Почкование", "Рефлекс"], a: 1 },
+        { q: "12. Какой тип пищеварения у гидры?", o: ["Только внутриклеточное", "Только полостное", "Внеорганизменное", "Полостное и внутриклеточное", "Автотрофное"], a: 3 },
+        { q: "13. Как дышат гидры?", o: ["Жабрами", "Трахеями", "Лёгкими", "Всей поверхностью тела", "Только через подошву"], a: 3 },
+        { q: "14. Как осуществляется бесполое размножение гидры?", o: ["Фрагментацией", "Почкованием", "Шизогонией", "Споруляцией", "Вегетацией"], a: 1 },
+        { q: "15. Как называется развитие гидры из зиготы?", o: ["С метаморфозом", "Непрямое", "Прямое", "С чередованием поколений", "Личиночное"], a: 2 }
+    ];
+
+    // Правильные утверждения теперь идут ВРАЗНОБОЙ:
+    // Блок 1: индексы [1, 3, 5]
+    // Блок 2: индексы [0, 2, 5]
+    // Блок 3: индексы [1, 4, 5]
+    // Блок 4: индексы [0, 3, 4]
+    // Блок 5: индексы [2, 3, 5]
+    
+    const tfData = [
+        { 
+            statements: [
+                "Гидра — это морское колониальное животное.",
+                "Наличие стрекательных клеток характерно для всех животных типа Стрекающие.",
+                "Щупальца гидры используются только для защиты от врагов.",
+                "Медуза — это подвижная жизненная форма стрекающих.",
+                "Для стрекающих характерна двусторонняя симметрия тела.",
+                "Стенки тела гидры состоят из двух слоёв клеток."
+            ], 
+            correct: [1, 3, 5] 
+        },
+        { 
+            statements: [
+                "Каждая стрекательная клетка используется животным только один раз.",
+                "Нервная система гидры имеет вид брюшной нервной цепочки.",
+                "Промежуточные клетки могут превращаться в любые другие клетки гидры.",
+                "Железистые клетки находятся в наружном слое тела гидры.",
+                "Кожно-мускульные клетки выделяют в кишечную полость пищеварительный сок.",
+                "Чувствительные клетки воспринимают воздействия окружающей среды."
+            ], 
+            correct: [0, 2, 5] 
+        },
+        { 
+            statements: [
+                "Гидры — мирные животные, питающиеся водорослями.",
+                "Пищеварение у гидры полостное и внутриклеточное.",
+                "Гидры дышат с помощью специальных выростов на подошве.",
+                "Железистые клетки перемешивают пищу с помощью жгутиков.",
+                "Непереваренные остатки пищи выводятся через ротовое отверстие.",
+                "Пищеварительно-мускульные клетки захватывают пищу специальными выпячиваниями."
+            ], 
+            correct: [1, 4, 5] 
+        },
+        { 
+            statements: [
+                "Бесполое размножение гидры осуществляется почкованием.",
+                "Активное почкование у гидры происходит преимущественно зимой.",
+                "Пресноводные гидры в природе образуют крупные колонии.",
+                "При половом размножении образуются зиготы с плотной оболочкой.",
+                "Сперматозоиды покидают тело одной гидры и оплодотворяют яйцеклетки другой.",
+                "Развитие гидры из зиготы происходит со стадией личинки."
+            ], 
+            correct: [0, 3, 4] 
+        },
+        { 
+            statements: [
+                "Скелет коралловых полипов состоит из чистого кремния.",
+                "У колониальных полипов живыми остаются только нижние ярусы.",
+                "Кишечные полости полипов в колонии сообщаются между собой.",
+                "Коралловые рифы порой называют джунглями океанов.",
+                "Коралловые рифы снижают биологическую продуктивность моря.",
+                "Атоллы — это кольцеобразные острова, образованные полипами."
+            ], 
+            correct: [2, 3, 5] 
+        }
+    ];
+
+    const matchData = [
+        {
+            title: "Задание 1. Клетка — её функция",
+            left: ["А. Кожно-мускульные", "Б. Стрекательные", "В. Промежуточные", "Г. Железистые", "Д. Пищеварительно-мускульные"],
+            right: ["1. Обеспечивают покров и движение", "2. Служат для охоты и защиты", "3. Обеспечивают регенерацию", "4. Выделяют в полость пищеварительный сок", "5. Захватывают частицы пищи выпячиваниями"],
+            ans: { "А": "1", "Б": "2", "В": "3", "Г": "4", "Д": "5" }
+        },
+        {
+            title: "Задание 2. Термин — его определение",
+            left: ["А. Полип", "Б. Медуза", "В. Регенерация", "Г. Почка", "Д. Зигота"],
+            right: ["1. Неподвижный или малоподвижный образ жизни", "2. Подвижная жизненная форма стрекающих", "3. Восстановление утраченных частей тела", "4. Бугорок на теле при бесполом размножении", "5. Оплодотворённая яйцеклетка с плотной оболочкой"],
+            ans: { "А": "1", "Б": "2", "В": "3", "Г": "4", "Д": "5" }
+        },
+        {
+            title: "Задание 3. Понятие — его характеристика",
+            left: ["А. Подошва", "Б. Стрекательная нить", "В. Атоллы", "Г. Коралловый риф", "Д. Прямое развитие"],
+            right: ["1. Нижний конец тела гидры", "2. Тонкая трубочка в стрекательной капсуле", "3. Кольцеобразные острова из полипов", "4. Экосистема из известнякового скелета полипов", "5. Развитие без стадии личинки"],
+            ans: { "А": "1", "Б": "2", "В": "3", "Г": "4", "Д": "5" }
+        }
+    ];
+
+    // ==================== ГЕНЕРАЦИЯ ИНТЕРФЕЙСА ====================
+    
+    const mcqContainer = document.getElementById('mcq-container');
+    mcq.forEach((item, idx) => {
+        let html = `<div class="question-block"><div class="question-text">${item.q}</div><div class="options">`;
+        item.o.forEach((opt, i) => {
+            html += `<label><input type="radio" name="mcq${idx}" value="${i}"> ${opt}</label>`;
+        });
+        html += `</div></div>`;
+        mcqContainer.innerHTML += html;
+    });
+
+    const tfContainer = document.getElementById('tf-container');
+    tfData.forEach((block, bIdx) => {
+        let html = `<div class="question-block"><div class="question-text">Вопрос ${bIdx + 1}. Отметьте ровно 3 верных утверждения:</div><div class="tf-grid">`;
+        block.statements.forEach((stmt, sIdx) => {
+            html += `<label><input type="checkbox" name="tf${bIdx}" value="${sIdx}"> ${stmt}</label>`;
+        });
+        html += `</div></div>`;
+        tfContainer.innerHTML += html;
+    });
+
+    const matchContainer = document.getElementById('match-container');
+    matchData.forEach((block, bIdx) => {
+        let html = `<div class="question-block"><div class="question-text">${block.title}</div>`;
+        block.left.forEach((leftItem, i) => {
+            let letter = leftItem.split('.')[0];
+            html += `<div class="match-row"><span>${leftItem}</span><select name="match${bIdx}_${letter}">`;
+            html += `<option value="">-- выберите соответствие --</option>`;
+            block.right.forEach(rItem => {
+                let num = rItem.split('.')[0];
+                html += `<option value="${num}">${rItem}</option>`;
+            });
+            html += `</select></div>`;
+        });
+        html += `</div>`;
+        matchContainer.innerHTML += html;
+    });
+
+    // ==================== ТАЙМЕР ====================
+    let timeLeft = 600; // 10 минут
+    const timerEl = document.getElementById('timer');
+    const timerInterval = setInterval(() => {
+        timeLeft--;
+        let m = Math.floor(timeLeft / 60);
+        let s = timeLeft % 60;
+        timerEl.textContent = `${m}:${s < 10 ? '0' : ''}${s}`;
+        
+        if (timeLeft <= 60) timerEl.classList.add('warning');
+        
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            alert("⏰ Время вышло! Тест завершён автоматически.");
+            checkTest();
+        }
+    }, 1000);
+
+    // ==================== ПРОГРЕСС-БАР ====================
+    function updateProgress() {
+        let answered = 0;
+        let total = mcq.length + tfData.length + matchData.length;
+        
+        mcq.forEach((_, idx) => {
+            if (document.querySelector(`input[name="mcq${idx}"]:checked`)) answered++;
+        });
+        tfData.forEach((_, bIdx) => {
+            const checked = document.querySelectorAll(`input[name="tf${bIdx}"]:checked`);
+            if (checked.length > 0) answered++;
+        });
+        matchData.forEach((block, bIdx) => {
+            for (let letter in block.ans) {
+                const sel = document.querySelector(`select[name="match${bIdx}_${letter}"]`);
+                if (sel && sel.value) { answered++; break; }
+            }
+        });
+        
+        const percent = (answered / total) * 100;
+        document.getElementById('progressFill').style.width = percent + '%';
+    }
+    document.addEventListener('change', updateProgress);
+
+    // ==================== ПРОВЕРКА И ОЦЕНИВАНИЕ ====================
+    function checkTest() {
+        if (!confirm("Вы уверены, что хотите завершить тест? После подтверждения ответы изменить будет нельзя.")) {
+            if (timeLeft > 0) return;
+        }
+        
+        clearInterval(timerInterval);
+        document.getElementById('submitBtn').disabled = true;
+        let score = 0;
+
+        // 1. Проверка MCQ (15 баллов)
+        mcq.forEach((item, idx) => {
+            const selected = document.querySelector(`input[name="mcq${idx}"]:checked`);
+            const block = document.querySelectorAll('#mcq-container .question-block')[idx];
+            if (selected && parseInt(selected.value) === item.a) {
+                score++;
+                block.classList.add('correct');
+            } else {
+                block.classList.add('incorrect');
+            }
+        });
+
+        // 2. Проверка TF (5 баллов)
+        tfData.forEach((block, bIdx) => {
+            const checked = document.querySelectorAll(`input[name="tf${bIdx}"]:checked`);
+            const blockEl = document.querySelectorAll('#tf-container .question-block')[bIdx];
+            if (checked.length === 3) {
+                let isCorrect = true;
+                checked.forEach(ch => {
+                    if (!block.correct.includes(parseInt(ch.value))) isCorrect = false;
+                });
+                if (isCorrect) {
+                    score++;
+                    blockEl.classList.add('correct');
+                } else {
+                    blockEl.classList.add('incorrect');
+                }
+            } else {
+                blockEl.classList.add('incorrect');
+            }
+        });
+
+        // 3. Проверка Match (3 балла)
+        matchData.forEach((block, bIdx) => {
+            let blockCorrect = true;
+            for (let letter in block.ans) {
+                const sel = document.querySelector(`select[name="match${bIdx}_${letter}"]`);
+                if (!sel || sel.value !== block.ans[letter]) {
+                    blockCorrect = false;
+                    break;
+                }
+            }
+            const blockEl = document.querySelectorAll('#match-container .question-block')[bIdx];
+            if (blockCorrect) {
+                score++;
+                blockEl.classList.add('correct');
+            } else {
+                blockEl.classList.add('incorrect');
+            }
+        });
+
+        // Перевод в 10-балльную систему (РБ)
+        let grade = 1;
+        if (score >= 22) grade = 10;
+        else if (score >= 20) grade = 9;
+        else if (score >= 18) grade = 8;
+        else if (score >= 16) grade = 7;
+        else if (score >= 14) grade = 6;
+        else if (score >= 12) grade = 5;
+        else if (score >= 9) grade = 4;
+        else if (score >= 6) grade = 3;
+        else if (score >= 3) grade = 2;
+
+        let feedback = "";
+        if (grade >= 9) feedback = "🏆 Превосходно! Вы отлично усвоили тему «Тип Стрекающие»!";
+        else if (grade >= 7) feedback = "👍 Хороший результат! Но стоит повторить строение клеток и размножение гидры.";
+        else if (grade >= 5) feedback = "📚 Удовлетворительно. Рекомендую перечитать параграф и обратить внимание на функции клеток.";
+        else feedback = "⚠️ Материал усвоен слабо. Необходимо тщательно изучить тему и пройти тест заново.";
+
+        document.getElementById('scoreVal').textContent = score;
+        document.getElementById('gradeVal').textContent = grade;
+        document.getElementById('feedback').textContent = feedback;
+        
+        document.getElementById('results').style.display = 'block';
+        document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        
+        // Блокируем ввод
+        document.querySelectorAll('input, select, button').forEach(el => {
+            if (el.id !== 'submitBtn') el.disabled = true;
+        });
+    }
+</script>
+
+</body>
+</html>
